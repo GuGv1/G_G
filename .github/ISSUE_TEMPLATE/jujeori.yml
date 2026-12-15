@@ -1,0 +1,10 @@
+name: 주저리 쓰기
+description: 홈페이지 주저리에 글을 올려요. 사진도 넣을 수 있어요.
+body:
+  - type: textarea
+    id: body
+    attributes:
+      label: 내용
+      description: 사진은 이 칸에 끌어다 놓거나 붙여넣으면 들어가요. 휴대폰에서는 아래 첨부 버튼을 눌러요.
+    validations:
+      required: true
