@@ -1,0 +1,53 @@
+name: 캐릭터 등록
+description: 홈페이지 캐릭터 목록에 새 캐릭터를 올려요.
+title: "[캐릭터] "
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 이름
+      placeholder: 예) 강윤슬
+    validations:
+      required: true
+  - type: input
+    id: line
+    attributes:
+      label: 한 줄 소개
+      placeholder: 예) 486번째 고백 중인 사람
+    validations:
+      required: true
+  - type: input
+    id: tags
+    attributes:
+      label: 태그
+      description: 쉼표로 나눠 주세요.
+      placeholder: 예) 순애, 고백, 직진
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: 유형
+      options:
+        - "1:1"
+        - 다인 시뮬
+    validations:
+      required: true
+  - type: checkboxes
+    id: where
+    attributes:
+      label: 플랫폼
+      description: 올린 곳을 모두 골라 주세요.
+      options:
+        - label: 케이브덕
+        - label: 플레이툰
+        - label: 루모
+        - label: 리루
+        - label: 우마이
+  - type: textarea
+    id: links
+    attributes:
+      label: 캐릭터 주소
+      description: (선택) 캐릭터 페이지 주소를 한 줄에 하나씩 붙여 넣으면 그 캐릭터로 바로 연결돼요. 비워 두면 플랫폼 프로필로 연결돼요.
+    validations:
+      required: false
