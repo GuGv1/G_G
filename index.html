@@ -128,6 +128,11 @@
   .copy.ok{background:var(--soft);color:var(--ink)}
   .ooc-meta{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .more{font-size:12px;color:var(--gray);text-decoration:underline;text-underline-offset:4px}
+  .ooc-src{margin-top:8px;font-size:12.5px;color:var(--gray)}
+  .ooc-src a,.ooc-src span{margin-left:4px;color:var(--ink);font-weight:600}
+  .ooc-src a{display:inline-flex;align-items:center;border-bottom:1px solid var(--ink)}
+  .ooc-src a::after{content:"";width:12px;height:12px;margin-left:2px;background:var(--arrow) center/12px no-repeat}
+  .ooc-src a:hover{color:var(--cobalt);border-color:var(--cobalt)}
   .empty{color:var(--gray);padding:20px 0;border-bottom:1px solid var(--rule)}
   .write{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:var(--paper);font-weight:650;padding:11px 16px;border-radius:999px;margin:4px 0 16px}
   .edit{display:inline-flex;margin-top:10px;font-size:12px;color:var(--gray);text-decoration:underline!important;text-underline-offset:4px}
@@ -439,7 +444,21 @@
   }
   function toOOC(i) {
     var f = parseForm(i.body);
-    return { title: f["OOC 제목"] || i.title.replace(/^\[OOC\]\s*/i, ""), text: f["OOC 내용"] || "", tags: splitTags(f["태그"]), url: i.html_url };
+    return { title: f["OOC 제목"] || i.title.replace(/^\[OOC\]\s*/i, ""), text: f["OOC 내용"] || "", tags: splitTags(f["태그"]), src: toSource(f["출처"]), url: i.html_url };
+  }
+  /* 출처: "오리님 https://..." / 주소만 / 이름만 / [이름](주소) 다 돼요. http(s) 주소만 링크로 만들어요. */
+  function toSource(s) {
+    s = String(s || "").replace(/\s+/g, " ").trim();
+    if (!s) return null;
+    var label = "", url = "", md = s.match(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/i);
+    if (md) { label = md[1]; url = md[2]; }
+    else {
+      var m = s.match(/<?(https?:\/\/[^\s<>"']+)>?/i);
+      if (m) { url = m[1].replace(/[),.]+$/, ""); label = s.replace(m[0], " ").replace(/\s+/g, " ").trim(); }
+      else label = s;
+    }
+    if (!label && url) { try { label = new URL(url).hostname.replace(/^www\./, ""); } catch (e) { label = "출처 페이지"; } }
+    return { label: label, url: url };
   }
   function toNote(i) {
     var html = (i.body_html || "").replace(/<h3\b[^>]*>(?:(?!<\/h3>)[\s\S])*?내용(?:(?!<\/h3>)[\s\S])*?<\/h3>/, "");
@@ -533,11 +552,12 @@
     setCount("ooc", list.length);
     makeFinder(oui, list, {
       types: false, label: "OOC", placeholder: "제목, 내용, 태그로 찾기", empty: "아직 등록된 OOC가 없어요.",
-      hay: function (o) { return o.title + " " + o.text + " " + o.tags.join(" "); },
+      hay: function (o) { return o.title + " " + o.text + " " + o.tags.join(" ") + (o.src ? " " + o.src.label : ""); },
       render: function (o, st, k) {
         return '<li class="ooc">' +
           '<div class="ooc-top"><strong class="ooc-title">' + esc(o.title) + '</strong><button type="button" class="copy" data-copy="' + k + '">복사</button></div>' +
           '<pre class="ooc-text">' + esc(o.text) + "</pre>" +
+          (o.src ? '<p class="ooc-src">출처 ' + (o.src.url ? '<a href="' + esc(o.src.url) + '" target="_blank" rel="noopener noreferrer">' + esc(o.src.label) + "</a>" : "<span>" + esc(o.src.label) + "</span>") + "</p>" : "") +
           '<div class="ooc-meta"><span class="ch-tags">' + tagButtons(o, st) + '</span><button type="button" class="more" hidden>전체 보기</button></div>' +
           editLink(o.url, "OOC") + "</li>";
       }
