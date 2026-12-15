@@ -1,0 +1,32 @@
+name: OOC 등록
+description: 홈페이지 OOC 저장소에 OOC를 올려요.
+title: "[OOC] "
+body:
+  - type: input
+    id: ooc-title
+    attributes:
+      label: OOC 제목
+      placeholder: 예) 감정선 천천히
+    validations:
+      required: true
+  - type: textarea
+    id: ooc-text
+    attributes:
+      label: OOC 내용
+      description: 방문자가 복사 버튼으로 그대로 가져가는 내용이에요.
+    validations:
+      required: true
+  - type: input
+    id: ooc-tags
+    attributes:
+      label: 태그
+      description: 쉼표로 나눠 주세요.
+      placeholder: 예) 진행, 감정선, 묘사
+    validations:
+      required: true
+  - type: input
+    id: ooc-source
+    attributes:
+      label: 출처
+      description: (없어도 돼요) 다른 곳에서 가져왔다면 만든 사람이나 주소를 적어요. 주소를 적으면 홈페이지에서 눌러서 그 페이지로 갈 수 있어요.
+      placeholder: 예) 오리님 https://주소
