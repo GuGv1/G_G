@@ -408,8 +408,12 @@
     return out;
   }
   function splitTags(s) { return String(s || "").split(/[,，、\n]+/).map(function (t) { return t.trim().replace(/^#+/, "").trim(); }).filter(Boolean); }
-  function isOOCIssue(b) { return /^###[ \t]+OOC 내용[ \t]*$/m.test(b || ""); }
-  function isCharIssue(b) { return !isOOCIssue(b) && /^###[ \t]+이름[ \t]*$/m.test(b || "") && /^###[ \t]+태그[ \t]*$/m.test(b || ""); }
+  /* 글 나누기: 글 안의 양식 칸 제목, 또는 글 제목 앞의 [OOC] / [캐릭터] 표시로 알아봐요.
+     (고치다가 "### 태그" 같은 줄을 실수로 지워도 제목 표시가 있으면 제자리에 떠요) */
+  function isOOCIssue(i) { return /^###[ \t]+OOC 내용[ \t]*$/m.test(i.body || "") || /^\s*\[OOC\]/i.test(i.title || ""); }
+  function isCharIssue(i) {
+    return !isOOCIssue(i) && ((/^###[ \t]+이름[ \t]*$/m.test(i.body || "") && /^###[ \t]+태그[ \t]*$/m.test(i.body || "")) || /^\s*\[캐릭터\]/.test(i.title || ""));
+  }
   function toChar(i) {
     var f = parseForm(i.body), where = [], links = {};
     (f["플랫폼"] || "").split("\n").forEach(function (l) {
@@ -427,7 +431,7 @@
     });
     where = where.filter(function (w) { return PBY[w]; });
     return {
-      name: f["이름"] || i.title.replace(/^\[캐릭터\]\s*/, ""),
+      name: f["이름"] || i.title.replace(/^\s*\[캐릭터\]\s*/, ""),
       type: /다인/.test(f["유형"] || "") ? "다인" : "1:1",
       where: where, links: links, url: i.html_url,
       line: f["한 줄 소개"] || "", tags: splitTags(f["태그"])
@@ -435,7 +439,7 @@
   }
   function toOOC(i) {
     var f = parseForm(i.body);
-    return { title: f["OOC 제목"] || i.title.replace(/^\[OOC\]\s*/i, ""), text: f["OOC 내용"] || "", tags: splitTags(f["태그"]), src: toSource(f["출처"]), url: i.html_url };
+    return { title: f["OOC 제목"] || i.title.replace(/^\s*\[OOC\]\s*/i, ""), text: f["OOC 내용"] || (/^###[ \t]/m.test(i.body || "") ? "" : (i.body || "").trim()), tags: splitTags(f["태그"]), src: toSource(f["출처"]), url: i.html_url };
   }
   /* 출처: "오리님 https://..." / 주소만 / 이름만 / [이름](주소) 다 돼요. http(s) 주소만 링크로 만들어요. */
   function toSource(s) {
@@ -611,8 +615,16 @@
 
   if (LIVE) {
     [ui, oui, nl].forEach(function (el) { if (el) el.innerHTML = '<p class="empty">불러오는 중이에요.</p>'; });
-    /* 깃허브는 한 번에 100개까지만 줘서, 100개가 꽉 차면 다음 쪽을 이어서 받아요 (최대 20쪽 = 2,000개) */
+    /* 글 목록 불러오기
+       1) issues.json: 글을 올리거나 고칠 때마다 깃허브가 자동으로 만들어 두는 목록 파일 (.github/workflows/pages.yml)
+          → 방문자가 깃허브에 직접 묻지 않아서 조회 한도도, 글 개수 한도도 없어요.
+       2) 그 파일이 없거나 못 읽으면 예전처럼 깃허브에 직접 물어요. (100개씩 나눠서, 최대 2,000개) */
     var stamp = Date.now();
+    function fromFile() {
+      return fetch("issues.json?t=" + stamp, { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw r; return r.json(); })
+        .then(function (d) { if (!d || !Array.isArray(d.issues)) throw new Error("issues.json"); return d.issues; });
+    }
     function loadPage(page, acc) {
       return fetch("https://api.github.com/repos/" + g.owner + "/" + g.repo + "/issues?state=open&per_page=100&page=" + page + "&creator=" + g.owner + "&t=" + stamp,
         { headers: { Accept: "application/vnd.github.full+json" }, cache: "no-store" })
@@ -622,15 +634,15 @@
           return items.length === 100 && page < 20 ? loadPage(page + 1, acc) : acc;
         });
     }
-    loadPage(1, [])
+    fromFile()
+      .catch(function () { return loadPage(1, []); })
       .then(function (items) {
         var seen = {};
-        items = items.filter(function (i) { if (seen[i.number]) return false; seen[i.number] = 1; return true; });
-        items = items.filter(function (i) { return !i.pull_request; });
-        var chars = items.filter(function (i) { return isCharIssue(i.body); }).map(toChar);
+        items = items.filter(function (i) { if (!i || seen[i.number] || i.pull_request) return false; seen[i.number] = 1; return true; });
+        var chars = items.filter(isCharIssue).map(toChar);
         buildFinder(chars); renderLatest(chars);
-        buildOOC(items.filter(function (i) { return isOOCIssue(i.body); }).map(toOOC));
-        var notes = items.filter(function (i) { return !isCharIssue(i.body) && !isOOCIssue(i.body); }).map(toNote);
+        buildOOC(items.filter(isOOCIssue).map(toOOC));
+        var notes = items.filter(function (i) { return !isCharIssue(i) && !isOOCIssue(i); }).map(toNote);
         renderNotes(notes); renderRecent(notes);
       })
       .catch(function () {
