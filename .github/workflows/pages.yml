@@ -1,0 +1,84 @@
+# 홈페이지 자동 배포 + 글 목록(issues.json) 만들기
+# 캐릭터·OOC·잡담을 올리거나 고치거나 닫을 때, 그리고 파일을 올릴 때마다 자동으로 돌아요.
+name: 홈페이지 배포
+
+on:
+  push:
+  issues:
+    types: [opened, edited, deleted, closed, reopened, transferred]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 파일 가져오기
+        uses: actions/checkout@v4
+
+      - name: 홈페이지 파일 모으기
+        run: rsync -a --exclude '.git' --exclude '.github' --exclude '_site' ./ _site/
+
+      - name: 글 목록 만들기 (issues.json)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > /tmp/build-list.mjs <<'EOF'
+          import { writeFileSync } from "node:fs";
+          const [owner, repo] = process.env.GITHUB_REPOSITORY.split("/");
+          const api = process.env.API_URL || "https://api.github.com";
+          const out = [];
+          for (let page = 1; page <= 200; page++) {
+            const r = await fetch(`${api}/repos/${owner}/${repo}/issues?state=open&per_page=100&page=${page}&creator=${owner}`, {
+              headers: {
+                Accept: "application/vnd.github.full+json",
+                Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "gg-homepage"
+              }
+            });
+            if (!r.ok) throw new Error(`GitHub API ${r.status}: ${await r.text()}`);
+            const items = await r.json();
+            for (const i of items) {
+              if (i.pull_request) continue;
+              const body = i.body || "", title = i.title || "";
+              const isOOC = /^###[ \t]+OOC 내용[ \t]*$/m.test(body) || /^\s*\[OOC\]/i.test(title);
+              const isChar = !isOOC && ((/^###[ \t]+이름[ \t]*$/m.test(body) && /^###[ \t]+태그[ \t]*$/m.test(body)) || /^\s*\[캐릭터\]/.test(title));
+              const o = { number: i.number, title, created_at: i.created_at, html_url: i.html_url, body };
+              if (!isOOC && !isChar) o.body_html = i.body_html || "";   // 잡담만 사진이 든 글 모양이 필요해요
+              out.push(o);
+            }
+            if (items.length < 100) break;
+          }
+          writeFileSync(process.argv[2], JSON.stringify({ updated: new Date().toISOString(), issues: out }));
+          console.log(`글 ${out.length}개를 목록에 넣었어요.`);
+          EOF
+          node /tmp/build-list.mjs _site/issues.json
+
+      - name: 배포 준비
+        uses: actions/configure-pages@v5
+
+      - name: 홈페이지 묶기
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 홈페이지 내보내기
+        id: deployment
+        uses: actions/deploy-pages@v4
