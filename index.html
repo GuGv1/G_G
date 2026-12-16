@@ -204,146 +204,64 @@
     @keyframes side{from{transform:translateX(40px);opacity:.3}}
   }
 
-  /* PC 양옆: 털실·발자국·zz + 직접 올리는 그림 (left / right) */
+  /* PC 양옆: 아래쪽 선반 위 고양이 두 마리 (보내 준 그림을 선 그림으로 바꿔 넣었어요) */
   @media (min-width:1360px){
     .side{display:block;position:fixed;top:0;bottom:0;width:calc((100vw - 1128px) / 2);pointer-events:none;z-index:0}
     .side-l{left:0}.side-r{right:0}
-    .floor{position:absolute;left:14%;right:14%;bottom:72px;height:1.5px;background:var(--ink)}
-    .stage{position:absolute;left:50%;bottom:73px;width:min(220px,95%);transform:translateX(-50%)}
-    .side-img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;object-position:bottom center;opacity:0}
-    .stage.has-img .side-img{opacity:1}
-    .cat{display:none;width:100%;height:auto;overflow:visible}
-    .stage.no-img .cat{display:block;max-width:150px;margin:0 auto}
-    .side-r .stage.no-img{width:min(180px,86%)}
-    .tail{transform-box:view-box;transform-origin:116px 186px}
-    .eyes{transform-box:view-box;transform-origin:80px 82px}
-    .breath{transform-box:view-box;transform-origin:100px 118px}
-    .yarn{position:absolute;left:62%;bottom:calc(100% + 92px);height:calc(100vh - 165px - 100%);transform-origin:top center;transform:rotate(3deg)}
-    .yarn-line{position:absolute;left:0;top:0;bottom:26px;width:1px;background:#A19E96}
-    .yarn-ball{position:absolute;left:-15px;bottom:-4px;width:30px;height:30px}
-    .zz{position:absolute;left:84%;bottom:calc(100% - 6px);width:56px;height:96px}
-    .zz i{position:absolute;left:0;bottom:0;font-family:var(--lat);font-style:normal;font-weight:600;color:#8E8A82}
-    .zz i:nth-child(1){font-size:13px;opacity:.8}
-    .zz i:nth-child(2){font-size:16px;left:10px;bottom:22px;opacity:.6}
-    .zz i:nth-child(3){font-size:19px;left:20px;bottom:46px;opacity:.45}
-    .zz i:nth-child(4){font-size:23px;left:32px;bottom:72px;opacity:.3}
-    .paws{position:absolute;left:12%;top:11vh;display:flex;flex-direction:column;gap:22px}
-    .paws svg{width:17px;height:17px;transform:rotate(180deg)}
-    .paws svg:nth-child(even){margin-left:16px}
+    .perch{position:absolute;top:0;left:12%;right:12%;bottom:var(--ledge,150px);pointer-events:none}
+    .shelf{position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--ink)}
+    .shelf::before,.shelf::after{content:"";position:absolute;top:1.5px;width:1.5px;height:9px;background:var(--ink)}
+    .shelf::before{left:16%}.shelf::after{right:16%}
+    .kbox{position:absolute;bottom:1.5px}
+    .kit{pointer-events:auto;cursor:pointer;transform-origin:50% 100%}
+    .kit svg{display:block;width:100%;height:auto;overflow:visible}
+    .kit path{fill:var(--ink)}
+    .kbox-reach{left:50%;width:min(150px,70%);transform:translateX(-42%)}
+    .kbox-sit{left:50%;width:min(160px,80%);transform:translateX(-56%)}
+    .yarn{position:absolute;left:2%;bottom:calc(100% + 6px);height:calc(100vh - var(--ledge,150px) - 100% - 8px);transform-origin:top center;transform:rotate(3deg);pointer-events:none}
+    .yarn-line{position:absolute;left:0;top:0;bottom:24px;width:1px;background:#A19E96}
+    .yarn-ball{position:absolute;left:-14px;bottom:-4px;width:28px;height:28px}
+    .tail{transform-box:view-box;transform-origin:466px 421px}
     @media (prefers-reduced-motion:no-preference){
       .yarn{animation:swing 3.4s ease-in-out infinite alternate}
-      .yarn-ball{animation:spin 6.8s ease-in-out infinite alternate}
-      .zz i{opacity:0;animation:zz 6s ease-out infinite}
-      .zz i:nth-child(2){animation-delay:1.5s}.zz i:nth-child(3){animation-delay:3s}.zz i:nth-child(4){animation-delay:4.5s}
-      .paws svg{opacity:0;animation:paw 7s ease-in-out infinite}
-      .paws svg:nth-child(2){animation-delay:.6s}.paws svg:nth-child(3){animation-delay:1.2s}.paws svg:nth-child(4){animation-delay:1.8s}.paws svg:nth-child(5){animation-delay:2.4s}
-      .tail{animation:tail 2.8s ease-in-out infinite alternate}
-      .eyes{animation:blink 5.5s infinite}
-      .breath{animation:breath 3.8s ease-in-out infinite}
+      .yarn-ball{animation:roll 6.8s ease-in-out infinite alternate}
+      .kit-reach{animation:bat 3.4s ease-in-out infinite alternate}
+      .tail{animation:wag 2.6s ease-in-out infinite alternate}
+      .kit-sit .body{transform-box:view-box;transform-origin:50% 100%;animation:breathe 3.8s ease-in-out infinite}
+      .kit-reach.pounce{animation:pounce .6s cubic-bezier(.3,.7,.4,1)}
+      .yarn.kick{animation:kick 1.2s cubic-bezier(.2,.8,.3,1)}
+      .kit-sit.flick .tail{animation:flick .7s ease-in-out}
     }
-    .side-img,.cat{pointer-events:auto;cursor:pointer;transform-origin:bottom center}
-    .stage.hop .side-img,.stage.hop .cat{animation:hop .55s cubic-bezier(.3,.7,.4,1)}
-    .say{position:absolute;right:24%;bottom:calc(100% + 16px);z-index:2;width:max-content;max-width:min(210px,74%);padding:8px 13px 9px;border-radius:16px 16px 4px 16px;background:var(--ink);color:var(--paper);font-size:13px;font-weight:600;line-height:1.45;letter-spacing:-.01em;opacity:0;transform:translateY(6px);pointer-events:none}
-    .say::after{content:"";position:absolute;right:0;bottom:-9px;width:15px;height:10px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 100%)}
-    .say.on{opacity:1;transform:none}
-    .prop{display:none;position:absolute;overflow:visible}
-    .yarn.bat-l{animation:batL 1.8s ease-out}
-    .yarn.bat-r{animation:batR 1.8s ease-out}
-    @media (prefers-reduced-motion:no-preference){
-      .say{transition:opacity .35s,transform .35s}
-      .tw{animation:tw 2.6s ease-in-out infinite}.tw2{animation-delay:.9s}.tw3{animation-delay:1.7s}
-    }
-    @media (min-width:1600px){
-      .window{display:block;left:50%;bottom:calc(100% + 118px);width:min(120px,60%);transform:translateX(-50%)}
-      .frame{display:block;left:12%;top:15vh;width:62px}
-    }
-    @media (min-width:1800px){.plant{display:block;left:4%;bottom:73px;width:42px}}
-    @keyframes hop{0%{transform:none}20%{transform:scale(1.05,.93)}50%{transform:translateY(-24px) scale(.97,1.04)}80%{transform:scale(1.03,.97)}100%{transform:none}}
-    @keyframes batL{0%{transform:rotate(3deg)}15%{transform:rotate(24deg)}40%{transform:rotate(-14deg)}62%{transform:rotate(8deg)}82%{transform:rotate(-3deg)}100%{transform:rotate(3deg)}}
-    @keyframes batR{0%{transform:rotate(3deg)}15%{transform:rotate(-22deg)}40%{transform:rotate(14deg)}62%{transform:rotate(-7deg)}82%{transform:rotate(4deg)}100%{transform:rotate(3deg)}}
-    @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
     .calm .side *{animation:none!important}
     @keyframes swing{from{transform:rotate(8deg)}to{transform:rotate(-6deg)}}
-    @keyframes spin{to{transform:rotate(-40deg)}}
-    @keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.7)}15%{opacity:.85}100%{opacity:0;transform:translate(26px,-70px) scale(1.25)}}
-    @keyframes paw{0%{opacity:0}10%,55%{opacity:1}75%,100%{opacity:0}}
-    @keyframes tail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
-    @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
-    @keyframes breath{50%{transform:scale(1.015,1.04)}}
+    @keyframes roll{to{transform:rotate(-40deg)}}
+    @keyframes bat{from{transform:rotate(-3deg)}to{transform:rotate(2.5deg)}}
+    @keyframes wag{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+    @keyframes breathe{50%{transform:scaleY(1.012)}}
+    @keyframes pounce{0%{transform:none}25%{transform:scale(1.04,.94)}55%{transform:translateY(-18px) rotate(-4deg)}100%{transform:none}}
+    @keyframes kick{0%{transform:rotate(8deg)}25%{transform:rotate(-22deg)}55%{transform:rotate(14deg)}80%{transform:rotate(-6deg)}100%{transform:rotate(3deg)}}
+    @keyframes flick{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}45%{transform:rotate(-10deg)}70%{transform:rotate(12deg)}}
   }
-
 </style>
 </head>
 <body>
-  <!-- PC 양옆 꾸밈. 그림은 images 폴더의 left.* / right.* (없으면 기본 고양이 그림이 나와요) -->
+  <!-- PC 양옆: 선반 위 고양이 두 마리 -->
   <div class="side side-l" aria-hidden="true">
-    <svg class="prop frame" viewBox="0 0 70 84" fill="none" stroke="#121212" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="35" cy="5" r="2" fill="#121212" stroke="none"/><path d="M35 5 16 23M35 5l19 18"/>
-      <rect x="6" y="23" width="58" height="56" rx="2"/><rect x="13" y="30" width="44" height="42"/>
-      <path d="M35 62c-8-5-12-9-12-13.5 0-3.4 2.6-6 5.8-6 2.8 0 4.7 1.7 6.2 3.8 1.5-2.1 3.4-3.8 6.2-3.8 3.2 0 5.8 2.6 5.8 6 0 4.5-4 8.5-12 13.5z"/>
-    </svg>
-    <svg class="prop plant" viewBox="0 0 60 92" fill="none" stroke="#121212" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M30 62V30"/><path d="M30 50c-9-1-15-7-16-16 9 0 15 7 16 16z"/><path d="M30 42c8-2 13-8 13-17-8 1-13 8-13 17z"/><path d="M30 30c-3.5-5-3.5-11 0-16 3.5 5 3.5 11 0 16z"/>
-      <path d="M12 62h36"/><path d="M15 62l4 28h22l4-28"/>
-    </svg>
-    <div class="stage">
-      <p class="say" aria-live="off"></p>
-      <div class="yarn"><span class="yarn-line"></span><svg class="yarn-ball" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#D9D6CE"/><g fill="none" stroke="#B4B0A6" stroke-width="1.6" stroke-linecap="round"><path d="M8 14c8 2 16 8 20 18"/><path d="M6 21c9 0 18 5 22 13"/><path d="M12 8c6 5 12 13 14 23"/><path d="M23 6c4 7 7 15 6 25"/></g><path d="M33 26c4 3 4 7 1 9" fill="none" stroke="#B4B0A6" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-      <img class="side-img" src="images/left.png" alt="" loading="lazy" onload="this.parentNode.classList.add('has-img')" onerror="var s=this.getAttribute('data-next'),l=(s===null?'left.webp,left.gif,left.jpg,left.jpeg,left.PNG,left.GIF,left.WEBP,left.JPG':s).split(',').filter(Boolean),n=l.shift();this.setAttribute('data-next',l.join(','));if(n){this.src='images/'+n}else{this.onerror=null;this.parentNode.classList.add('no-img');this.remove()}">
-      <svg class="cat cat-sit" viewBox="0 0 170 200">
-    <g class="tail"><path d="M116 186c34 2 46-24 38-48-4-12-14-16-20-10" fill="none" stroke="#F1F0EC" stroke-width="19" stroke-linecap="round"/><path d="M116 186c34 2 46-24 38-48-4-12-14-16-20-10" fill="none" stroke="#161616" stroke-width="13" stroke-linecap="round"/></g>
-    <path d="M58 192C30 192 27 160 39 134 51 110 109 110 121 134 133 160 130 192 102 192Z" fill="#161616"/>
-    <g fill="#161616" stroke="#161616" stroke-width="9" stroke-linejoin="round"><path d="M34 70 38 28 70 52z"/><path d="M126 70 122 28 90 52z"/></g>
-    <g fill="#3B3236"><path d="M42 60 44 40 60 52z"/><path d="M118 60 116 40 100 52z"/></g>
-    <ellipse cx="80" cy="84" rx="52" ry="42" fill="#161616"/>
-    <g class="eyes">
-      <ellipse cx="60" cy="82" rx="11.5" ry="12.5" fill="#F1E4B8"/><ellipse cx="100" cy="82" rx="11.5" ry="12.5" fill="#F1E4B8"/>
-      <ellipse cx="61" cy="78" rx="4.6" ry="8" fill="#161616"/><ellipse cx="101" cy="78" rx="4.6" ry="8" fill="#161616"/>
-      <circle cx="64" cy="74" r="2.6" fill="#fff"/><circle cx="104" cy="74" r="2.6" fill="#fff"/>
-    </g>
-    <ellipse cx="46" cy="98" rx="7" ry="4" fill="#F0A6B3" opacity=".8"/><ellipse cx="114" cy="98" rx="7" ry="4" fill="#F0A6B3" opacity=".8"/>
-    <path d="M77 95h6l-3 3.4z" fill="#E9A3AC" stroke="#E9A3AC" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M74 101q3 3.5 6 0 3 3.5 6 0" fill="none" stroke="#77716B" stroke-width="1.6" stroke-linecap="round"/>
-    <g stroke="#8E8A82" stroke-width="1.2" stroke-linecap="round" opacity=".8"><path d="M36 92 14 88"/><path d="M36 97 15 99"/><path d="M124 92l22-4"/><path d="M124 97l21 2"/></g>
-    <g fill="none" stroke="#2C2C2C" stroke-width="1.6" stroke-linecap="round"><path d="M68 192v-12"/><path d="M92 192v-12"/></g>
-  </svg>
+    <div class="perch perch-l">
+      <div class="kbox kbox-reach">
+        <div class="yarn"><span class="yarn-line"></span><svg class="yarn-ball" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#D9D6CE"/><g fill="none" stroke="#B4B0A6" stroke-width="1.6" stroke-linecap="round"><path d="M8 14c8 2 16 8 20 18"/><path d="M6 21c9 0 18 5 22 13"/><path d="M12 8c6 5 12 13 14 23"/><path d="M23 6c4 7 7 15 6 25"/></g><path d="M33 26c4 3 4 7 1 9" fill="none" stroke="#B4B0A6" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div class="kit kit-reach" title="톡!"><svg viewBox="0 0 544 607"><path d="M522.5 603.4C520.3 602.6 516.5 600.9 514.0 599.6C501.7 593.4 496.9 592.9 449.0 593.9C421.3 594.5 415.4 592.9 390.9 577.8C385.1 574.3 377.6 569.1 374.2 566.4C370.8 563.6 364.7 559.7 360.6 557.6C353.7 554.1 352.7 553.8 347.9 554.4C341.5 555.3 340.5 555.8 333.3 562.1C324.7 569.6 314.3 576.2 309.6 577.1C307.4 577.6 297.9 577.9 288.6 578.0L271.7 578.0L266.4 583.5C263.4 586.5 260.7 589.0 260.3 589.0C259.8 589.0 255.2 589.5 250.0 590.0C240.8 591.0 180.6 591.3 172.5 590.5C165.5 589.8 113.1 589.8 112.0 590.5C111.4 590.9 108.8 590.9 106.3 590.5C102.4 589.9 101.7 589.4 100.4 586.5C95.8 575.4 101.0 566.5 115.6 560.4C123.8 556.9 129.1 556.3 135.0 558.0C139.6 559.4 184.0 559.4 190.9 558.1C205.4 555.2 207.9 548.2 202.0 525.7C198.7 513.0 198.4 508.9 200.2 499.4C201.3 493.2 201.3 493.0 198.4 488.9C178.9 460.9 175.8 445.5 178.4 387.0C178.9 377.0 178.8 365.4 178.2 359.8C177.4 351.0 177.0 349.9 174.4 347.5C169.6 343.2 156.6 337.3 149.2 336.1C126.6 332.5 114.3 332.1 95.9 334.4C81.4 336.2 76.6 338.1 66.0 345.9C61.3 349.4 56.4 352.7 55.0 353.2C51.1 354.7 44.1 353.6 42.4 351.1C41.1 349.3 40.0 349.1 34.0 349.2C24.2 349.4 21.5 346.8 19.8 335.6C19.3 332.2 18.7 328.0 18.3 326.2C17.8 323.3 18.2 322.5 21.9 319.1C24.6 316.6 26.0 314.4 26.0 312.8C26.0 308.1 34.5 302.9 44.5 301.5C47.2 301.1 51.5 299.8 54.0 298.5C57.4 296.8 61.1 296.1 69.0 295.6C75.9 295.1 81.9 294.1 86.5 292.5C97.4 288.8 108.9 287.2 128.1 286.6C156.5 285.8 157.6 284.9 156.6 263.6C156.1 255.1 156.3 245.2 157.0 238.7C158.7 221.6 156.5 205.5 149.7 186.7C145.8 176.0 146.0 176.2 127.3 156.4C121.0 149.8 114.8 142.5 113.5 140.2C111.2 136.2 104.4 127.7 99.0 122.1C95.1 118.1 87.0 108.3 80.2 99.5C76.8 95.1 71.4 88.3 68.3 84.3C59.0 72.7 55.4 67.7 53.5 63.6C51.5 59.5 45.9 55.4 34.8 50.1C26.3 46.1 23.5 43.3 18.1 32.9C15.6 28.3 11.0 21.7 7.8 18.3C0.7 10.7 0.1 7.2 5.2 3.9C8.0 2.2 9.7 1.9 16.0 2.3C25.5 2.8 29.4 4.7 39.4 14.1C45.0 19.3 50.4 23.1 58.8 27.6C74.8 36.2 78.5 38.4 91.4 46.9C101.8 53.9 106.9 58.2 132.4 82.0C138.0 87.2 145.2 93.8 148.4 96.5C151.7 99.2 157.5 104.4 161.4 108.0C171.0 116.9 177.1 120.9 182.4 121.9C187.0 122.7 196.7 122.2 197.4 121.1C198.2 119.8 195.3 107.3 192.8 101.5C188.2 90.8 188.5 84.8 193.9 77.2C194.9 75.7 196.3 72.7 196.9 70.4C199.2 61.8 208.7 57.7 220.7 59.9C226.6 61.1 231.7 59.8 238.3 55.4C240.4 54.0 244.4 52.3 247.2 51.7C251.4 50.7 253.0 49.6 257.7 44.3C265.8 35.0 268.0 35.9 268.0 48.8L268.0 55.1L275.8 58.6C280.0 60.6 285.1 63.4 287.0 64.8C292.0 68.7 298.8 68.4 303.8 64.1C305.9 62.4 312.1 57.7 317.7 53.6C333.0 42.3 341.0 38.9 343.8 42.2C348.1 47.5 344.3 72.8 337.6 83.0C335.1 86.8 333.0 94.9 333.0 100.7C333.0 110.3 325.6 127.5 315.7 140.7C310.1 148.2 306.3 158.7 305.5 169.0C304.5 180.9 303.1 186.2 295.5 205.5C290.7 217.4 288.7 226.1 289.3 232.5C289.9 240.2 296.8 257.8 302.6 266.4C307.3 273.5 319.0 295.7 326.8 312.5C331.6 322.9 342.7 355.4 350.5 382.0C354.2 394.6 355.5 400.7 359.5 424.5C360.9 432.8 363.4 445.6 365.0 453.0C366.6 460.4 368.9 473.9 370.0 483.0C371.1 492.1 372.7 502.0 373.6 505.0C378.4 521.4 394.1 541.7 407.3 548.5C411.2 550.6 415.7 553.1 417.1 554.1C424.6 559.3 452.0 562.5 477.9 561.1C495.2 560.2 507.8 562.5 521.8 569.1C535.6 575.7 544.6 589.0 540.6 596.8C536.8 604.2 530.8 606.4 522.5 603.4Z"/></svg></div>
+      </div>
+      <span class="shelf"></span>
     </div>
-    <span class="floor"></span>
   </div>
   <div class="side side-r" aria-hidden="true">
-    <div class="paws">
-    <svg viewBox="0 0 24 24"><use href="#paw"/></svg><svg viewBox="0 0 24 24"><use href="#paw"/></svg><svg viewBox="0 0 24 24"><use href="#paw"/></svg><svg viewBox="0 0 24 24"><use href="#paw"/></svg><svg viewBox="0 0 24 24"><use href="#paw"/></svg>
-  </div>
-    <div class="stage">
-      <svg class="prop window" viewBox="0 0 120 152" fill="none" stroke="#121212" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <defs><mask id="moonCut"><rect width="120" height="152" fill="#fff"/><circle cx="47" cy="50" r="12" fill="#000"/></mask></defs>
-        <path d="M14 140V64a46 46 0 0 1 92 0v76"/><path d="M22 140V66a38 38 0 0 1 76 0v74"/><path d="M60 28v112M22 94h76"/>
-        <circle cx="40" cy="57" r="12" fill="#121212" stroke="none" mask="url(#moonCut)"/>
-        <path class="tw" d="M82 48v8M78 52h8"/><path class="tw tw2" d="M88 74v6M85 77h6"/><path class="tw tw3" d="M34 116v6M31 119h6"/>
-        <path d="M6 140h108"/><path d="M10 140v6h100v-6"/>
-      </svg>
-      <p class="say" aria-live="off"></p>
-      <div class="zz"><i>z</i><i>z</i><i>z</i><i>z</i></div>
-      <img class="side-img" src="images/right.png" alt="" loading="lazy" onload="this.parentNode.classList.add('has-img')" onerror="var s=this.getAttribute('data-next'),l=(s===null?'right.webp,right.gif,right.jpg,right.jpeg,right.PNG,right.GIF,right.WEBP,right.JPG':s).split(',').filter(Boolean),n=l.shift();this.setAttribute('data-next',l.join(','));if(n){this.src='images/'+n}else{this.onerror=null;this.parentNode.classList.add('no-img');this.remove()}">
-      <svg class="cat cat-sleep" viewBox="0 0 200 130">
-    
-    <g class="breath">
-      <ellipse cx="92" cy="86" rx="76" ry="36" fill="#161616"/>
-      <ellipse cx="154" cy="78" rx="35.5" ry="31.5" fill="#F1F0EC"/>
-      <g fill="#161616" stroke="#161616" stroke-width="8" stroke-linejoin="round"><path d="M128 58 126 26 148 46z"/><path d="M160 50 176 24 180 54z"/></g>
-      <g fill="#3B3236"><path d="M132 52 131 36 142 46z"/><path d="M164 48 173 33 175 50z"/></g>
-      <ellipse cx="154" cy="78" rx="34" ry="30" fill="#161616"/>
-      <g fill="none" stroke="#F1E4B8" stroke-width="2.6" stroke-linecap="round"><path d="M136 80q5 4 10 0"/><path d="M158 80q5 4 10 0"/></g>
-      <ellipse cx="136" cy="90" rx="5.5" ry="3.2" fill="#F0A6B3" opacity=".8"/><ellipse cx="172" cy="90" rx="5.5" ry="3.2" fill="#F0A6B3" opacity=".8"/>
-      <path d="M150 86h5l-2.5 2.8z" fill="#E9A3AC" stroke="#E9A3AC" stroke-width="1.6" stroke-linejoin="round"/>
-      <ellipse cx="128" cy="106" rx="14" ry="8" fill="#161616" stroke="#F1F0EC" stroke-width="3"/>
-      <path d="M24 96c4 30 92 34 120 14" fill="none" stroke="#F1F0EC" stroke-width="18" stroke-linecap="round"/>
-      <path d="M24 96c4 30 92 34 120 14" fill="none" stroke="#161616" stroke-width="12" stroke-linecap="round"/>
-    </g>
-  </svg>
+    <div class="perch perch-r">
+      <div class="kbox kbox-sit">
+        <div class="kit kit-sit" title="살랑"><svg viewBox="0 0 514 421"><path class="body" d="M149.7 420.5C137.5 416.2 137.1 405.5 148.8 392.9C155.1 386.0 159.5 383.5 166.5 382.5C176.4 381.2 177.7 380.4 178.9 375.2C179.4 372.6 180.2 367.6 180.5 364.0C180.9 360.4 182.5 350.1 184.1 341.0C192.0 295.6 192.0 292.4 184.4 259.9L181.9 249.3L173.2 251.1C157.2 254.5 154.5 253.9 132.5 242.2C109.8 230.1 92.3 218.8 82.3 209.8C71.8 200.3 63.1 195.2 55.9 194.3C53.5 194.0 49.6 192.6 47.2 191.3C43.1 188.9 42.6 188.8 30.1 189.5C15.5 190.3 13.7 189.8 7.0 182.9C-1.8 173.8 2.0 164.1 17.4 156.1C24.8 152.2 28.3 152.2 47.5 156.1C78.9 162.4 85.4 164.5 98.0 171.9C104.3 175.6 113.1 179.9 117.5 181.5C121.9 183.0 126.7 184.9 128.2 185.7C130.9 187.0 131.0 186.9 133.1 182.8C136.9 175.4 137.1 173.4 135.0 164.6C134.0 160.2 132.6 152.5 131.9 147.5C130.6 137.6 128.8 131.5 126.3 128.8C122.3 124.3 106.6 128.3 88.0 138.4C71.4 147.4 65.7 149.5 55.6 150.4L47.8 151.1L41.6 147.1C38.2 144.9 33.9 141.5 32.1 139.6C28.8 136.2 28.7 135.9 28.9 128.3C29.1 121.4 28.6 118.7 24.6 106.2C22.1 98.4 20.0 90.3 20.0 88.2C20.0 86.1 21.8 78.1 24.0 70.5L28.0 56.5L24.8 53.6C17.2 46.9 12.0 41.7 12.0 40.9C12.0 39.4 16.7 38.0 21.6 38.0C24.1 38.0 26.0 37.7 25.8 37.3C25.6 36.8 22.6 30.8 19.1 23.8C15.2 16.0 12.6 9.5 12.3 6.6L11.7 2.0L15.3 2.0C17.2 2.0 28.5 4.5 40.3 7.5C64.3 13.7 65.9 13.8 81.9 11.0C88.1 9.9 96.1 9.0 99.7 9.0C107.5 9.0 151.4 15.2 162.7 18.0C172.5 20.3 212.2 38.6 229.5 48.7C232.3 50.3 242.2 54.7 251.5 58.4C301.0 78.4 338.9 99.7 375.8 128.3C422.7 164.6 452.9 215.3 464.2 277.0C465.8 286.2 466.3 293.6 466.6 314.0C467.2 350.9 469.1 360.3 481.5 385.1C485.1 392.3 490.3 403.5 493.0 410.1L497.9 422.0L365.3 422.0C252.5 422.0 230.3 421.8 216.2 420.4C201.2 419.0 198.5 419.0 186.0 420.4C169.3 422.3 154.8 422.4 149.7 420.5ZM219.0 388.9C220.9 388.3 225.9 387.6 230.0 387.5C236.5 387.3 239.1 386.5 249.5 382.1C256.1 379.3 262.6 376.4 264.0 375.7C268.5 373.4 267.7 370.7 258.7 357.2C249.8 343.9 244.1 333.4 241.0 324.7C239.9 321.7 238.9 320.1 238.6 321.0C238.4 321.8 236.3 329.0 234.0 336.9C231.7 345.1 227.4 356.7 224.1 363.9C217.1 378.9 213.8 387.8 214.5 389.1C215.2 390.2 214.8 390.2 219.0 388.9Z"/><path class="tail" d="M332.0 743.4C300.1 739.5 262.7 727.7 254.8 719.0C250.1 713.7 247.6 706.5 248.2 699.4C248.8 692.8 251.1 689.3 257.1 686.2C261.0 684.1 262.5 683.9 270.0 684.3C277.1 684.7 281.1 685.7 294.5 690.5C330.1 703.2 350.4 705.1 370.8 697.4C392.6 689.2 417.7 663.9 431.1 636.5C446.7 604.5 465.0 530.0 465.0 498.2C465.0 483.2 458.5 460.5 449.6 444.6C445.2 436.8 436.1 426.6 431.1 424.0C428.9 422.8 428.2 422.1 429.2 422.0C430.3 422.0 431.0 421.2 431.0 420.0C431.0 418.0 431.5 418.0 463.8 418.2L496.5 418.5L500.8 431.3C515.4 475.3 515.8 522.5 502.0 576.5C495.2 603.2 487.1 625.5 475.6 649.5C450.9 700.7 420.4 731.1 384.1 740.7C375.6 743.0 372.3 743.3 355.0 743.5C344.3 743.7 333.9 743.6 332.0 743.4Z"/></svg></div>
+      </div>
+      <span class="shelf"></span>
     </div>
-    <span class="floor"></span>
-    <svg width="0" height="0" style="position:absolute"><defs><g id="paw" fill="#CFCCC4"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.4"/><ellipse cx="6" cy="9.6" rx="2.1" ry="2.6"/><ellipse cx="10" cy="6.4" rx="2.1" ry="2.7"/><ellipse cx="14.2" cy="6.4" rx="2.1" ry="2.7"/><ellipse cx="18.2" cy="9.6" rx="2.1" ry="2.6"/></g></defs></svg>
   </div>
 
   <main class="page">
@@ -784,49 +702,17 @@
 })();
 </script>
 <script>
-/* data.js 에 "꾸밈 애니메이션": false 를 넣으면 PC 양옆 움직임이 멈춰요 */
-if ((window.GG_DATA || {})["꾸밈 애니메이션"] === false) document.documentElement.classList.add("calm");
-
-/* PC 양옆: 말풍선이 무작위로 하나씩 떠요. 대사는 data.js 의 "말풍선" 으로 바꿀 수 있어요. 그림을 누르면 통 튀어요. 털실에 마우스를 대면 툭 밀려나요. */
+/* 고양이: 누르면 왼쪽은 폴짝 뛰어 털실을 치고, 오른쪽은 꼬리를 살랑 */
 (function () {
-  var B = (window.GG_DATA || {})["말풍선"] || {};
-  var LINES = {
-    l: B["왼쪽"] || ["누, 누나… 왔어? …왔다.", "시우… 잘했어? 칭, 칭찬… 해 줘.", "이거… 털실. 누나… 가, 가질래?", "빵… 반. 반 줄게. 누나 거.", "누나… 어디 가? 가, 가지 마…", "시끄러운 거… 싫어. 누나 옆… 조용해.", "누나는… 보물. 시우… 보물.", "캐, 캐릭터… 저기 있어. 눌러… 봐.", "머, 머리… 쓰다듬어 줘. 한 번만…", "시우… 기다렸어. 오래… 기다렸어."],
-    r: B["오른쪽"] || ["겸이… 안 자. 안, 안 잤어…", "누나 조아… 겸이 꺼야…", "사탕 껍질… 겸이 보물. 안 줘…", "딸기맛… 누나 하나, 겸이 하나.", "토, 토끼… 겸이 토끼… 이뻐?", "다른 거… 보지 마. 겸이만… 봐.", "손… 손 잡아 줘. 누나 손… 따뜻해.", "겸이 손… 아파 보여? 누나가… 호, 해 줘.", "졸려… 누나 오면… 깨워 줘…", "누나… 가지 마. 겸이 착하게… 있을게."]
-  };
-  var wide = window.matchMedia("(min-width:1360px)");
-  [["l", ".side-l"], ["r", ".side-r"]].forEach(function (pair, idx) {
-    var side = document.querySelector(pair[1]);
-    if (!side) return;
-    var say = side.querySelector(".say"), stage = side.querySelector(".stage"), list = LINES[pair[0]] || [], last = -1, timer;
-    function pick() {
-      if (list.length < 2) return 0;
-      var k; do { k = Math.floor(Math.random() * list.length); } while (k === last);
-      return (last = k);
-    }
-    function show() {
-      clearTimeout(timer);
-      if (!wide.matches || !list.length) { timer = setTimeout(show, 4000); return; }
-      say.textContent = list[pick()];
-      say.classList.add("on");
-      timer = setTimeout(hide, 4800);
-    }
-    function hide() { say.classList.remove("on"); timer = setTimeout(show, 2400 + Math.random() * 3200); }
-    timer = setTimeout(show, 1200 + idx * 2600);
-    stage.addEventListener("click", function () {
-      stage.classList.remove("hop"); void stage.offsetWidth; stage.classList.add("hop");
-      show();
-    });
-  });
-  var yarn = document.querySelector(".yarn"), ball = yarn && yarn.querySelector(".yarn-ball");
-  if (ball) document.addEventListener("mousemove", function (e) {
-    if (yarn.classList.contains("bat-l") || yarn.classList.contains("bat-r")) return;
-    var r = ball.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-    if (dx * dx + dy * dy > 46 * 46) return;
-    var cls = dx > 0 ? "bat-l" : "bat-r";
-    yarn.classList.add(cls);
-    setTimeout(function () { yarn.classList.remove(cls); }, 1800);
-  }, { passive: true });
+  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  var reach = document.querySelector(".kit-reach"), sit = document.querySelector(".kit-sit");
+  var yarn = document.querySelector(".kbox-reach .yarn");
+  if (reach) reach.addEventListener("click", function () { replay(reach, "pounce"); if (yarn) replay(yarn, "kick"); });
+  if (reach) reach.addEventListener("animationend", function (e) { if (e.animationName === "pounce") reach.classList.remove("pounce"); });
+  if (yarn) yarn.addEventListener("animationend", function (e) { if (e.animationName === "kick") yarn.classList.remove("kick"); });
+  if (sit) sit.addEventListener("click", function () { replay(sit, "flick"); });
+  if (sit) sit.addEventListener("animationend", function (e) { if (e.animationName === "flick") sit.classList.remove("flick"); });
+  if ((window.GG_DATA || {})["꾸밈 애니메이션"] === false) document.documentElement.classList.add("calm");
 })();
 </script>
 </body>
