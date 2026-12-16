@@ -50,9 +50,11 @@
   ::selection{background:var(--ink);color:var(--paper)}
   .page{position:relative;z-index:1}
 
-  .top{display:flex;justify-content:space-between;align-items:center;font-family:var(--lat);font-size:12.5px;padding-bottom:10px;border-bottom:1.5px solid var(--ink)}
-  .top span+span{color:var(--gray)}
-  .who{font-size:30px;font-weight:700;letter-spacing:-.045em;line-height:1.22;margin:26px 0 24px}
+  .left{display:flex;flex-direction:column;align-items:flex-start}
+  .pic{align-self:stretch}
+  .who{position:relative;max-width:100%;margin-top:18px;padding:10px 16px 11px;border-radius:4px 18px 18px 18px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.5}
+  .who::before{content:"";position:absolute;left:0;top:-9px;width:16px;height:10px;background:var(--ink);clip-path:polygon(0 0,0 100%,100% 100%)}
+  .acts{align-self:stretch}
   .pic{display:block;width:100%;height:auto;aspect-ratio:1216 / 832;object-fit:cover;border-radius:2px;background:#E2E1DC}
   .acts{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 44px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule)}
   .act{display:flex;align-items:flex-start;gap:3px;padding:13px 0 12px;font-size:15.5px;font-weight:650;letter-spacing:-.02em;text-align:left}
@@ -138,7 +140,10 @@
   .edit{display:inline-flex;margin-top:10px;font-size:12px;color:var(--gray);text-decoration:underline!important;text-underline-offset:4px}
   .edit:hover{color:var(--ink)}
 
-  #faqList{border-top:1.5px solid var(--ink)}
+  #faqList>.qa:first-child{border-top:1.5px solid var(--ink)}
+  .faq-h{display:flex;align-items:baseline;gap:9px;margin:30px 0 0;padding-bottom:9px;border-bottom:1.5px solid var(--ink);font-size:15px;font-weight:700;letter-spacing:-.02em}
+  .faq-h:first-child{margin-top:6px}
+  .faq-n{font-family:var(--lat);font-size:12px;font-weight:600;color:var(--gray);letter-spacing:0}
   .qa{border-bottom:1px solid var(--rule)}
   .qa summary{display:flex;align-items:center;gap:12px;padding:16px 0}
   .qa .q{flex:1;font-weight:650;font-size:16px;letter-spacing:-.02em;line-height:1.4}
@@ -146,7 +151,7 @@
   .qa .qi::before,.qa .qi::after{content:"";position:absolute;left:0;top:5.5px;width:12px;height:1.5px;background:var(--ink)}
   .qa .qi::after{transform:rotate(90deg)}
   .qa[open] .qi::after{transform:rotate(0)}
-  .qa .a{padding:0 0 18px;color:#3A3A37;line-height:1.75}
+  .qa .a{padding:0 0 18px;color:#3A3A37;line-height:1.75;white-space:pre-line}
 
   #noteList{border-top:1.5px solid var(--ink)}
   .post{padding:20px 0 22px;border-bottom:1px solid var(--rule)}
@@ -159,13 +164,11 @@
   /* PC */
   .side{display:none}
   @media (min-width:880px){
-    body{max-width:1240px;padding:26px 56px 64px}
+    body{max-width:1240px;padding:40px 56px 64px}
     .page{display:grid;grid-template-columns:5fr 7fr;column-gap:72px;align-items:start}
-    .top{grid-column:1/-1}
-    .left{position:sticky;top:26px}
-    .who{font-size:46px;margin:44px 0 34px}
+    .left{position:sticky;top:40px}
+    .who{font-size:16px;margin-top:20px;padding:11px 18px 12px}
     .acts{margin-bottom:0}
-    .right{padding-top:52px}
     .plat{padding:24px 0;align-items:center}
     .p-body{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
     .p-badges{margin:0;justify-content:flex-end}
@@ -281,20 +284,19 @@
   </div>
 
   <main class="page">
-    <div class="top"><span>캐릭터 챗 제작</span><span>@G_G</span></div>
     <section class="left">
-      <p class="who" id="intro">순애남이 최고다. 제가 만들고 싶은 거 만들어요.</p>
       <!-- 대표 이미지: images 폴더의 main.png / main.webp / main.gif / main.jpg 중 하나 (가로 1216 × 832) -->
       <img class="pic" src="images/main.png" width="1216" height="832" alt="대표 이미지" onerror="var s=this.getAttribute('data-next'),l=(s===null?'main.webp,main.gif,main.jpg,main.jpeg,main.PNG,main.WEBP,main.GIF,main.JPG,main.JPEG':s).split(',').filter(Boolean),n=l.shift();this.setAttribute('data-next',l.join(','));if(n){this.src='images/'+n}else{this.onerror=null}">
+      <p class="who" id="intro">순애남이 최고다. 제가 만들고 싶은 거 만들어요.</p>
       <nav class="acts" aria-label="둘러보기">
         <button class="act" data-open="chars"><span>캐릭터</span><b data-count="chars">0</b></button>
         <button class="act" data-open="ooc"><span>OOC</span><b data-count="ooc">0</b></button>
-        <button class="act" data-open="notes"><span>주저리</span><b data-count="notes">0</b></button>
+        <button class="act" data-open="notes"><span>잡담</span><b data-count="notes">0</b></button>
         <button class="act" data-open="faq"><span>FAQ</span><b data-count="faq">0</b></button>
       </nav>
     </section>
     <section class="right" aria-label="플랫폼">
-      <div class="sec-h"><h2>플랫폼</h2><p>플랫폼마다 올리는 게 달라요</p></div>
+      <div class="sec-h"><h2>활동 플랫폼</h2></div>
       <ul id="platList" class="plats"></ul>
       <div id="legend" class="legend"></div>
     </section>
@@ -308,19 +310,19 @@
   </div>
   <div class="sheet" id="ooc" hidden role="dialog" aria-modal="true" aria-labelledby="t-ooc">
     <div class="panel">
-      <div class="room"><div><h2 id="t-ooc">OOC 저장소</h2><p>복사해서 채팅에 붙여 넣어요</p></div><button class="x" data-close aria-label="닫기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="room"><div><h2 id="t-ooc">OOC 저장소</h2><p>수제/어디선가 가져온 제 취향 OOC</p></div><button class="x" data-close aria-label="닫기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body"><div id="oocUI"></div></div>
     </div>
   </div>
   <div class="sheet" id="notes" hidden role="dialog" aria-modal="true" aria-labelledby="t-notes">
     <div class="panel">
-      <div class="room"><div><h2 id="t-notes">주저리</h2><p>작업하면서 떠드는 곳</p></div><button class="x" data-close aria-label="닫기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="room"><div><h2 id="t-notes">잡담</h2><p>작업하면서 떠드는 곳</p></div><button class="x" data-close aria-label="닫기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body"><div id="noteList"></div></div>
     </div>
   </div>
   <div class="sheet" id="faq" hidden role="dialog" aria-modal="true" aria-labelledby="t-faq">
     <div class="panel">
-      <div class="room"><div><h2 id="t-faq">FAQ</h2><p>궁금한 걸 누르면 답해 드려요</p></div><button class="x" data-close aria-label="닫기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="room"><div><h2 id="t-faq">FAQ</h2></div><button class="x" data-close aria-label="닫기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body"><div id="faqList"></div></div>
     </div>
   </div>
@@ -395,15 +397,15 @@
     lg.innerHTML = '<span><i class="b b-one">1:1</i> 캐릭터 한 명과 대화</span><span><i class="b b-multi b-only">다인 시뮬</i> 여러 캐릭터가 나오는 시뮬레이션</span>';
   }
 
-  /* ───────── GitHub 이슈에서 캐릭터·OOC·주저리 불러오기 ─────────
-     캐릭터 = "캐릭터 등록" 양식, OOC = "OOC 등록" 양식, 주저리 = 나머지.
+  /* ───────── GitHub 이슈에서 캐릭터·OOC·잡담 불러오기 ─────────
+     캐릭터 = "캐릭터 등록" 양식, OOC = "OOC 등록" 양식, 잡담 = 나머지.
      내 계정이 쓴 열린(Open) 이슈만 가져와요. */
   var DOW = ["일", "월", "화", "수", "목", "금", "토"];
   var ADMIN = /[?&]admin\b/.test(location.search);
   var g = SITE.github, LIVE = !!(g.owner && g.repo);
   var NEW_ISSUE = LIVE ? "https://github.com/" + g.owner + "/" + g.repo + "/issues/new?template=" : "#";
   function setCount(k, n) { $$('[data-count="' + k + '"]').forEach(function (e) { e.textContent = n; }); }
-  setCount("faq", FAQ.length);
+  setCount("faq", FAQ.filter(function (f) { return f && typeof f === "object" && f.length >= 2; }).length);
 
   var PNAME = {}; PLATFORMS.forEach(function (p) { PNAME[p.name] = p.id; });
   var DOMAINS = { "caveduck.io": "caveduck", "plaitoon.com": "plaitoon", "lumo.gg": "lumo", "riru.ai": "riru", "uumm.ai": "uumm" };
@@ -564,7 +566,7 @@
     });
   }
 
-  /* 주저리 */
+  /* 잡담 */
   var nl = $("#noteList");
   function renderNotes(notes) {
     setCount("notes", notes.length);
@@ -575,13 +577,13 @@
       return '<article class="post"><header class="post-head"><time class="post-date" datetime="' + esc(n.date) + '"><span class="d-md">' + md + '</span> <span class="d-dow">' + DOW[d.getDay()] + '</span> <span class="d-y">' + d.getFullYear() + "</span></time>" +
         '<h3 class="post-title">' + esc(n.title) + '</h3></header><div class="post-body">' + n.html +
         (ADMIN ? '<a class="edit" href="' + esc(n.url || "#") + '" target="_blank" rel="noopener">이 글 수정·삭제</a>' : "") + "</div></article>";
-    }).join("") : '<p class="empty">아직 주저리가 없어요.</p>';
+    }).join("") : '<p class="empty">아직 잡담이 없어요.</p>';
   }
 
   /* 주소 뒤에 ?admin 을 붙이면 나타나는 버튼 (실제로 쓰고 지우는 건 GitHub에서, 내 계정 로그인 필요) */
   adminButton(ui, "새 캐릭터 등록", "character.yml");
   adminButton(oui, "새 OOC 등록", "ooc.yml");
-  adminButton(nl, "새 주저리 쓰기 (사진 포함)", "jujeori.yml");
+  adminButton(nl, "새 잡담 쓰기 (사진 포함)", "jujeori.yml");
 
   if (LIVE) {
     [ui, oui, nl].forEach(function (el) { if (el) el.innerHTML = '<p class="empty">불러오는 중이에요.</p>'; });
@@ -606,8 +608,16 @@
   /* FAQ */
   var fl = $("#faqList");
   if (fl) {
-    fl.innerHTML = FAQ.map(function (f, i) {
-      return '<details class="qa"' + (i === 0 ? " open" : "") + '><summary><span class="q">' + esc(f[0]) + '</span><span class="qi" aria-hidden="true"></span></summary><div class="a">' + esc(f[1]) + "</div></details>";
+    /* 글자 한 줄("01. 캐릭터 관련")은 묶음 제목, ["질문", "답"]은 질문 하나 */
+    var firstQ = true;
+    fl.innerHTML = FAQ.map(function (f) {
+      if (typeof f === "string") {
+        var m = f.match(/^\s*(\d+)[.)]?\s*(.*)$/);
+        return '<h3 class="faq-h">' + (m ? '<span class="faq-n">' + esc(m[1]) + "</span>" + esc(m[2]) : esc(f)) + "</h3>";
+      }
+      if (!f || f.length < 2) return "";
+      var open = firstQ ? " open" : ""; firstQ = false;
+      return '<details class="qa"' + open + '><summary><span class="q">' + esc(f[0]) + '</span><span class="qi" aria-hidden="true"></span></summary><div class="a">' + esc(f[1]) + "</div></details>";
     }).join("");
   }
 
