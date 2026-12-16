@@ -209,8 +209,8 @@
     .side{display:block;position:fixed;top:0;bottom:0;width:calc((100vw - 1128px) / 2);pointer-events:none;z-index:0}
     .side-l{left:0}.side-r{right:0}
     .floor{position:absolute;left:14%;right:14%;bottom:72px;height:1.5px;background:var(--ink)}
-    .stage{position:absolute;left:50%;bottom:73px;width:min(260px,95%);transform:translateX(-50%)}
-    .side-img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain;object-position:bottom center;opacity:0}
+    .stage{position:absolute;left:50%;bottom:73px;width:min(220px,95%);transform:translateX(-50%)}
+    .side-img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;object-position:bottom center;opacity:0}
     .stage.has-img .side-img{opacity:1}
     .cat{display:none;width:100%;height:auto;overflow:visible}
     .stage.no-img .cat{display:block;max-width:150px;margin:0 auto}
@@ -243,8 +243,8 @@
     }
     .side-img,.cat{pointer-events:auto;cursor:pointer;transform-origin:bottom center}
     .stage.hop .side-img,.stage.hop .cat{animation:hop .55s cubic-bezier(.3,.7,.4,1)}
-    .say{position:absolute;left:4%;bottom:calc(100% + 16px);z-index:2;width:max-content;max-width:min(220px,92%);padding:8px 13px 9px;border-radius:16px 16px 16px 4px;background:var(--ink);color:var(--paper);font-size:13px;font-weight:600;line-height:1.45;letter-spacing:-.01em;opacity:0;transform:translateY(6px);pointer-events:none}
-    .say::after{content:"";position:absolute;left:0;bottom:-9px;width:15px;height:10px;background:var(--ink);clip-path:polygon(0 0,100% 0,0 100%)}
+    .say{position:absolute;right:24%;bottom:calc(100% + 16px);z-index:2;width:max-content;max-width:min(210px,74%);padding:8px 13px 9px;border-radius:16px 16px 4px 16px;background:var(--ink);color:var(--paper);font-size:13px;font-weight:600;line-height:1.45;letter-spacing:-.01em;opacity:0;transform:translateY(6px);pointer-events:none}
+    .say::after{content:"";position:absolute;right:0;bottom:-9px;width:15px;height:10px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 100%)}
     .say.on{opacity:1;transform:none}
     .prop{display:none;position:absolute;overflow:visible}
     .yarn.bat-l{animation:batL 1.8s ease-out}
@@ -350,7 +350,7 @@
     <section class="left">
       <!-- 대표 이미지: images 폴더의 main.png / main.webp / main.gif / main.jpg 중 하나 (가로 1216 × 832) -->
       <img class="pic" src="images/main.png" width="1216" height="832" alt="대표 이미지" onerror="var s=this.getAttribute('data-next'),l=(s===null?'main.webp,main.gif,main.jpg,main.jpeg,main.PNG,main.WEBP,main.GIF,main.JPG,main.JPEG':s).split(',').filter(Boolean),n=l.shift();this.setAttribute('data-next',l.join(','));if(n){this.src='images/'+n}else{this.onerror=null}">
-      <p class="who" id="intro">순애남이 최고다. 제가 만들고 싶은 거 만들어요.</p>
+      <p class="who" id="intro">순애남이 최고다. 제가 만들고 싶은 걸 만들어요.</p>
       <nav class="acts" aria-label="둘러보기">
         <button class="act" data-open="chars"><span>캐릭터</span><b data-count="chars">0</b></button>
         <button class="act" data-open="ooc"><span>OOC</span><b data-count="ooc">0</b></button>
