@@ -33,10 +33,35 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cat > /tmp/build-list.mjs <<'EOF'
-          import { writeFileSync } from "node:fs";
+          import { writeFileSync, mkdirSync } from "node:fs";
+          import { dirname } from "node:path";
           const [owner, repo] = process.env.GITHUB_REPOSITORY.split("/");
+          const siteDir = dirname(process.argv[2]);
           const api = process.env.API_URL || "https://api.github.com";
           const out = [];
+          // 잡담 사진: 깃허브가 주는 사진 주소는 몇 분 뒤 막히는 주소라, 지금 바로 내려받아 홈페이지 안(media 폴더)에 같이 넣어요.
+          const IMG_HOST = (process.env.IMG_HOST || "https://private-user-images.githubusercontent.com").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+          const IMG_RE = new RegExp(IMG_HOST + "/[^\"'\\s<>]*?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})[^\"'\\s<>]*", "gi");
+          const saved = {};
+          mkdirSync(`${siteDir}/media`, { recursive: true });
+          async function keepImages(html) {
+            const found = [...html.matchAll(IMG_RE)];
+            for (const [url, id] of found) {
+              if (!saved[id]) {
+                saved[id] = `https://github.com/user-attachments/assets/${id}`;   // 내려받기에 실패하면 원래 주소로 둬요
+                try {
+                  const r = await fetch(url.replace(/&amp;/g, "&"), { signal: AbortSignal.timeout(30000) });
+                  if (r.ok) {
+                    const type = r.headers.get("content-type") || "";
+                    const ext = (type.match(/image\/(png|jpeg|gif|webp|svg)/) || type.match(/video\/(mp4|quicktime|webm)/) || [, (url.split("?")[0].match(/\.(\w+)$/) || [, "jpg"])[1]])[1].replace("jpeg", "jpg").replace("svg", "svg");
+                    writeFileSync(`${siteDir}/media/${id}.${ext}`, Buffer.from(await r.arrayBuffer()));
+                    saved[id] = `media/${id}.${ext}`;
+                  } else console.log(`사진 ${id} 내려받기 실패: ${r.status}`);
+                } catch (e) { console.log(`사진 ${id} 내려받기 실패: ${e.message}`); }
+              }
+            }
+            return html.replace(IMG_RE, (m, id) => saved[id] || m);
+          }
           for (let page = 1; page <= 200; page++) {
             const r = await fetch(`${api}/repos/${owner}/${repo}/issues?state=open&per_page=100&page=${page}&creator=${owner}`, {
               headers: {
@@ -54,13 +79,13 @@ jobs:
               const isOOC = /^###[ \t]+OOC 내용[ \t]*$/m.test(body) || /^\s*\[OOC\]/i.test(title);
               const isChar = !isOOC && ((/^###[ \t]+이름[ \t]*$/m.test(body) && /^###[ \t]+태그[ \t]*$/m.test(body)) || /^\s*\[캐릭터\]/.test(title));
               const o = { number: i.number, title, created_at: i.created_at, html_url: i.html_url, body };
-              if (!isOOC && !isChar) o.body_html = i.body_html || "";   // 잡담만 사진이 든 글 모양이 필요해요
+              if (!isOOC && !isChar) o.body_html = await keepImages(i.body_html || "");   // 잡담만 사진이 든 글 모양이 필요해요
               out.push(o);
             }
             if (items.length < 100) break;
           }
           writeFileSync(process.argv[2], JSON.stringify({ updated: new Date().toISOString(), issues: out }));
-          console.log(`글 ${out.length}개를 목록에 넣었어요.`);
+          console.log(`글 ${out.length}개를 목록에 넣었어요. 사진 ${Object.values(saved).filter(v => v.startsWith("media/")).length}장을 같이 넣었어요.`);
           EOF
           node /tmp/build-list.mjs _site/issues.json
 
