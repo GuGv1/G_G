@@ -1,5 +1,5 @@
-name: 주저리 쓰기
-description: 홈페이지 주저리에 글을 올려요. 사진도 넣을 수 있어요.
+name: 잡담 쓰기
+description: 홈페이지 잡담에 글을 올려요. 사진도 넣을 수 있어요.
 body:
   - type: textarea
     id: body
