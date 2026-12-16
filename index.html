@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>G_G</title>
-<meta name="description" content="순애남이 최고다. 제가 만들고 싶은 걸 만들어요. 여성향 캐릭터 챗봇 제작자 G_G.">
+<meta name="description" content="순애남이 최고다. 제가 만들고 싶은 거 만들어요. 여성향 캐릭터 챗봇 제작자 G_G.">
 <meta name="theme-color" content="#F1F0EC">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
@@ -611,10 +611,21 @@
 
   if (LIVE) {
     [ui, oui, nl].forEach(function (el) { if (el) el.innerHTML = '<p class="empty">불러오는 중이에요.</p>'; });
-    fetch("https://api.github.com/repos/" + g.owner + "/" + g.repo + "/issues?state=open&per_page=100&creator=" + g.owner + "&t=" + Date.now(),
-      { headers: { Accept: "application/vnd.github.full+json" }, cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw r; return r.json(); })
+    /* 깃허브는 한 번에 100개까지만 줘서, 100개가 꽉 차면 다음 쪽을 이어서 받아요 (최대 20쪽 = 2,000개) */
+    var stamp = Date.now();
+    function loadPage(page, acc) {
+      return fetch("https://api.github.com/repos/" + g.owner + "/" + g.repo + "/issues?state=open&per_page=100&page=" + page + "&creator=" + g.owner + "&t=" + stamp,
+        { headers: { Accept: "application/vnd.github.full+json" }, cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw r; return r.json(); })
+        .then(function (items) {
+          acc = acc.concat(items);
+          return items.length === 100 && page < 20 ? loadPage(page + 1, acc) : acc;
+        });
+    }
+    loadPage(1, [])
       .then(function (items) {
+        var seen = {};
+        items = items.filter(function (i) { if (seen[i.number]) return false; seen[i.number] = 1; return true; });
         items = items.filter(function (i) { return !i.pull_request; });
         var chars = items.filter(function (i) { return isCharIssue(i.body); }).map(toChar);
         buildFinder(chars); renderLatest(chars);
