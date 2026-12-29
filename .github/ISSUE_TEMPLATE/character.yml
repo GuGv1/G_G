@@ -42,7 +42,6 @@ body:
         - label: 케이브덕
         - label: 플레이툰
         - label: 루모
-        - label: 리루
         - label: 우마이
   - type: textarea
     id: links
